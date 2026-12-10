@@ -1,0 +1,19 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# ==============================================================================
+# Forward a loopback port to the Supervisor's Unix socket
+#
+# hass-configurator can only reach the Home Assistant API through an HTTP
+# URL, so this gives it one for the socket. Temporary: to be removed once
+# hass-configurator can connect to a Unix socket itself.
+# ==============================================================================
+if ! bashio::var.has_value "${SUPERVISOR_SOCKET:-}"; then
+  # Without a socket the configurator uses the Supervisor's TCP API
+  exec sleep infinity
+fi
+
+bashio::log.info "Forwarding 127.0.0.1:8098 to the Supervisor socket"
+exec socat \
+  TCP-LISTEN:8098,bind=127.0.0.1,fork,reuseaddr \
+  "UNIX-CONNECT:${SUPERVISOR_SOCKET}"

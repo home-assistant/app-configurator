@@ -7,7 +7,6 @@
 export HC_DIRSFIRST
 export HC_ENFORCE_BASEPATH
 export HC_GIT
-export HC_HASS_API_PASSWORD
 export HC_IGNORE_PATTERN
 export HC_LOGLEVEL
 
@@ -32,8 +31,16 @@ fi
 HC_DIRSFIRST=$(bashio::config 'dirsfirst')
 HC_ENFORCE_BASEPATH=$(bashio::config 'enforce_basepath')
 HC_GIT=$(bashio::config 'git')
-HC_HASS_API_PASSWORD="${SUPERVISOR_TOKEN}"
 HC_IGNORE_PATTERN="$(bashio::config 'ignore_pattern | join(",")')"
 HC_LOGLEVEL=$(bashio::config 'log_level' 'info')
+
+# Reach the Home Assistant API through the Supervisor: over its Unix socket
+# where it provides one (by way of the supervisor-proxy service), and over
+# TCP with the token otherwise
+if bashio::var.has_value "${SUPERVISOR_SOCKET:-}"; then
+  export HC_HASS_API="http://127.0.0.1:8098/core/api/"
+else
+  export HC_HASS_API_PASSWORD="${SUPERVISOR_TOKEN:-}"
+fi
 
 exec hass-configurator /etc/configurator.conf

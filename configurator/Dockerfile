@@ -12,6 +12,7 @@ RUN \
         openssh-client \
         py3-pip \
         python3 \
+        socat \
     && pip3 install \
         hass-configurator=="${CONFIGURATOR_VERSION}" \
     \
